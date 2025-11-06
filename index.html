@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog with Red Flames</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #ff4500;
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            border: 3px solid #ff4500;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.3);
+            background: #000;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #ff4500 0%, #ff6347 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 Dog with Red Flames 🔥</h1>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    <button onclick="regenerate()">Regenerate Flames</button>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let flames = [];
+
+        class Flame {
+            constructor(x, y, baseSize) {
+                this.x = x;
+                this.y = y;
+                this.size = baseSize;
+                this.speed = Math.random() * 2 + 1;
+                this.opacity = 1;
+                this.angle = Math.random() * Math.PI * 2;
+                this.wobble = Math.random() * 0.5;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.y * 0.05 + this.wobble) * 0.5;
+                this.opacity -= 0.01;
+                this.size *= 0.98;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+
+                // Inner bright flame
+                const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+                gradient.addColorStop(0, '#fff');
+                gradient.addColorStop(0.3, '#ffff00');
+                gradient.addColorStop(0.5, '#ff4500');
+                gradient.addColorStop(1, 'rgba(255, 0, 0, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        function drawDog() {
+            // Dog body (sitting position)
+            ctx.fillStyle = '#8B4513';
+
+            // Body
+            ctx.beginPath();
+            ctx.ellipse(400, 380, 80, 100, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Head
+            ctx.beginPath();
+            ctx.ellipse(400, 280, 70, 80, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ears
+            ctx.beginPath();
+            ctx.ellipse(350, 250, 30, 50, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(450, 250, 30, 50, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Snout
+            ctx.fillStyle = '#A0522D';
+            ctx.beginPath();
+            ctx.ellipse(400, 300, 40, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nose
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.ellipse(400, 290, 12, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(370, 270, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(430, 270, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eye shine
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(373, 267, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(433, 267, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Front legs
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(360, 450, 30, 100);
+            ctx.fillRect(410, 450, 30, 100);
+
+            // Paws
+            ctx.fillStyle = '#654321';
+            ctx.beginPath();
+            ctx.ellipse(375, 545, 20, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(425, 545, 20, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tail
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 25;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(460, 420);
+            ctx.quadraticCurveTo(520, 400, 500, 350);
+            ctx.stroke();
+        }
+
+        function createFlames() {
+            // Create flames around the dog
+            const flamePoints = [
+                // Around body
+                {x: 320, y: 400, size: 30},
+                {x: 480, y: 400, size: 30},
+                {x: 350, y: 500, size: 25},
+                {x: 450, y: 500, size: 25},
+                // Around head
+                {x: 330, y: 280, size: 25},
+                {x: 470, y: 280, size: 25},
+                // Behind dog
+                {x: 400, y: 450, size: 20},
+                {x: 300, y: 350, size: 20},
+                {x: 500, y: 350, size: 20},
+            ];
+
+            flamePoints.forEach(point => {
+                if (Math.random() > 0.3) {
+                    flames.push(new Flame(
+                        point.x + (Math.random() - 0.5) * 40,
+                        point.y + (Math.random() - 0.5) * 40,
+                        point.size + Math.random() * 10
+                    ));
+                }
+            });
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawDog();
+
+            // Update and draw flames
+            flames = flames.filter(flame => flame.opacity > 0 && flame.size > 1);
+            flames.forEach(flame => {
+                flame.update();
+                flame.draw();
+            });
+
+            createFlames();
+
+            requestAnimationFrame(animate);
+        }
+
+        function regenerate() {
+            flames = [];
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Start animation
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        animate();
+    </script>
+</body>
+</html>
